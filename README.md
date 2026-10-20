@@ -9,6 +9,8 @@
 
 ![코드를 기준으로 정리한 처리 흐름](docs/portfolio/architecture.png)
 
+[구성도 SVG 원본](docs/portfolio/architecture.svg)
+
 ![기존 학습 로그 시각화 - 대회 성능 검증과 구분](docs/portfolio/screen.png)
 
 _기존 학습 로그 시각화 - 대회 성능 검증과 구분_

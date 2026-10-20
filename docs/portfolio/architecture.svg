@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="620" viewBox="0 0 1600 620">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Malgun Gothic, Noto Sans CJK KR, sans-serif">
+<text x="35" y="38" font-size="30" fill="#4964ce" font-weight="700" text-anchor="start">ORIGINAL + REWRITE / PARALLEL GPU WORKERS</text>
+<text x="35" y="71" font-size="22" fill="#64718a" font-weight="400" text-anchor="start">텍스트 판별 / 원문·교정문을 함께 사용하고 데이터 묶음을 GPU별로 나눠 처리</text>
+<rect x="340" y="90" width="1230" height="265" rx="17" fill="#f3f6fc" stroke="#d3dced" stroke-width="2"/>
+<text x="360" y="125" font-size="23" fill="#64718a" font-weight="700" text-anchor="start">worker 내부 / 지정 GPU에서 실행</text>
+<polyline points="255,220 310,220 310,195 390,195" fill="none" stroke="#4964ce" stroke-width="3"/>
+<polygon points="390,195 379.1946347717679,200.21958640933477 379.1946347717679,189.78041359066523" fill="#4964ce"/>
+<polyline points="655,195 765,195" fill="none" stroke="#4964ce" stroke-width="3"/>
+<polygon points="765,195 754.1946347717678,200.21958640933477 754.1946347717678,189.78041359066523" fill="#4964ce"/>
+<polyline points="255,220 290,220 290,302 915,302 915,240" fill="none" stroke="#4964ce" stroke-width="3"/>
+<polygon points="915,240 920.2195864093347,250.80536522823212 909.7804135906653,250.80536522823212" fill="#4964ce"/>
+<polyline points="1065,195 1180,195" fill="none" stroke="#4964ce" stroke-width="3"/>
+<polygon points="1180,195 1169.1946347717678,200.21958640933477 1169.1946347717678,189.78041359066523" fill="#4964ce"/>
+<polyline points="295,480 370,480 370,424 465,424" fill="none" stroke="#4964ce" stroke-width="3"/>
+<polygon points="465,424 454.1946347717679,429.21958640933474 454.1946347717679,418.78041359066526" fill="#4964ce"/>
+<polyline points="865,424 1000,424 1000,480 1180,480" fill="none" stroke="#4964ce" stroke-width="3"/>
+<polygon points="1180,480 1169.1946347717678,485.21958640933474 1169.1946347717678,474.78041359066526" fill="#4964ce"/>
+<polyline points="295,480 370,480 370,534 465,534" fill="none" stroke="#4964ce" stroke-width="3"/>
+<polygon points="465,534 454.1946347717679,539.2195864093347 454.1946347717679,528.7804135906653" fill="#4964ce"/>
+<polyline points="865,534 1000,534 1000,480 1180,480" fill="none" stroke="#4964ce" stroke-width="3"/>
+<polygon points="1180,480 1169.1946347717678,485.21958640933474 1169.1946347717678,474.78041359066526" fill="#4964ce"/>
+<rect x="35" y="170" width="220" height="100" rx="14" fill="#ffffff" stroke="#d3dced" stroke-width="2"/>
+<text x="145.0" y="215.0" font-size="28" fill="#172842" font-weight="700" text-anchor="middle">원문 데이터</text>
+<text x="145.0" y="247.0" font-size="22" fill="#64718a" font-weight="400" text-anchor="middle">분할된 입력 묶음</text>
+<rect x="390" y="150" width="265" height="90" rx="14" fill="#ffffff" stroke="#d3dced" stroke-width="2"/>
+<text x="522.5" y="190.0" font-size="28" fill="#172842" font-weight="700" text-anchor="middle">KULLM 교정</text>
+<text x="522.5" y="222.0" font-size="22" fill="#64718a" font-weight="400" text-anchor="middle">의미 유지 / 표현 교정</text>
+<rect x="765" y="150" width="300" height="90" rx="14" fill="#ffffff" stroke="#d3dced" stroke-width="2"/>
+<text x="915.0" y="190.0" font-size="28" fill="#172842" font-weight="700" text-anchor="middle">원문 + 교정문 연결</text>
+<text x="915.0" y="222.0" font-size="22" fill="#64718a" font-weight="400" text-anchor="middle">최대 512 토큰</text>
+<rect x="1180" y="150" width="340" height="90" rx="14" fill="#ffffff" stroke="#d3dced" stroke-width="2"/>
+<text x="1350.0" y="190.0" font-size="28" fill="#172842" font-weight="700" text-anchor="middle">KoELECTRA 분류</text>
+<text x="1350.0" y="222.0" font-size="22" fill="#64718a" font-weight="400" text-anchor="middle">사람 / AI 생성 글</text>
+<rect x="35" y="435" width="260" height="90" rx="14" fill="#ffffff" stroke="#d3dced" stroke-width="2"/>
+<text x="165.0" y="475.0" font-size="28" fill="#172842" font-weight="700" text-anchor="middle">split_and_run</text>
+<text x="165.0" y="507.0" font-size="22" fill="#64718a" font-weight="400" text-anchor="middle">입력 데이터 분할</text>
+<rect x="465" y="385" width="400" height="78" rx="14" fill="#eef8f5" stroke="#afd7cf" stroke-width="2"/>
+<text x="665.0" y="419.0" font-size="28" fill="#137d78" font-weight="700" text-anchor="middle">GPU worker 0</text>
+<text x="665.0" y="451.0" font-size="22" fill="#64718a" font-weight="400" text-anchor="middle">교정 + 분류 반복</text>
+<rect x="465" y="495" width="400" height="78" rx="14" fill="#eef8f5" stroke="#afd7cf" stroke-width="2"/>
+<text x="665.0" y="529.0" font-size="28" fill="#137d78" font-weight="700" text-anchor="middle">GPU worker 1</text>
+<text x="665.0" y="561.0" font-size="22" fill="#64718a" font-weight="400" text-anchor="middle">교정 + 분류 반복</text>
+<rect x="1180" y="435" width="340" height="90" rx="14" fill="#eef8f5" stroke="#afd7cf" stroke-width="2"/>
+<text x="1350.0" y="475.0" font-size="28" fill="#137d78" font-weight="700" text-anchor="middle">merge_results</text>
+<text x="1350.0" y="507.0" font-size="22" fill="#64718a" font-weight="400" text-anchor="middle">분할 CSV 결과 병합</text>
+<text x="45" y="400" font-size="22" fill="#137d78" font-weight="700" text-anchor="start">GPU별 병렬 실행</text>
+<text x="45" y="602" font-size="22" fill="#64718a" font-weight="400" text-anchor="start">BARTScore 후보 비교와 최종 분류기 입력은 구분합니다.</text>
+<rect x="476" y="285" width="169.0" height="30" rx="5" fill="white"/>
+<text x="480" y="308" font-size="21" fill="#4964ce" font-weight="400" text-anchor="start">원문을 함께 전달</text>
+</g>
+</svg>
