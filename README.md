@@ -1,326 +1,41 @@
-# AI-Generated-Text-Detection
+# AI-Generated Text Detection
 
-> **SimLLM 기반 AI 생성 텍스트 판별 시스템**
+**LLM 교정문을 활용한 한국어 AI 생성 텍스트 판별**
 
-2025 SW중심대학 디지털 경진대회 AI부문  
-**「생성형 AI(LLM)와 인간: 텍스트 판별 챌린지」** 참가 프로젝트입니다.
+2025 SW중심대학 디지털 경진대회 AI부문에서 사람이 쓴 글과 AI 생성 글을 구분한 프로젝트입니다.
 
-사람이 작성한 텍스트와 AI가 생성한 텍스트를 구분하기 위해  
-**LLM 교정 → 원문·교정문 비교 → 분류기 판별** 구조의 SimLLM 방법론을 기반으로
-AI 생성 텍스트 판별 파이프라인을 구현했습니다.
+2025.06 - 2025.08 | 4인 팀 프로젝트 | 텍스트 판별 파이프라인 참여  
+`Python · PyTorch · Transformers · KULLM · BARTScore · KoELECTRA · Multi-GPU`
 
----
+![코드를 기준으로 정리한 처리 흐름](docs/portfolio/architecture.png)
 
-## Project Overview
+![기존 학습 로그 시각화 - 대회 성능 검증과 구분](docs/portfolio/screen.png)
 
-AI가 생성한 문장과 사람이 작성한 문장은 LLM을 이용해 문장을 다시 교정했을 때
-나타나는 변화에 차이가 있을 수 있다는 아이디어를 활용했습니다.
+_기존 학습 로그 시각화 - 대회 성능 검증과 구분_
 
-DetectGPT, RADAR, SimLLM 방법론을 비교한 뒤,
-구현 가능성과 확장성을 고려하여 **SimLLM 기반 접근법**을 적용했습니다.
+## 본인 기여
 
-전체적인 처리 과정은 다음과 같습니다.
+4인 팀에서 LLM 교정·원문 비교·분류를 연결하는 파이프라인 구현에 참여하고 GPU별 추론 분할을 다뤘습니다. 아래 기술 구성과 대회 결과는 팀 프로젝트의 구현 범위입니다.
 
-```text
-Input Text
-    │
-    ▼
-┌──────────────────────┐
-│        KULLM         │
-│   Text Correction    │
-└──────────┬───────────┘
-           │
-           ▼
-     Corrected Text
-           │
-           ▼
-┌──────────────────────┐
-│      BARTScore       │
-│ Original ↔ Corrected │
-└──────────┬───────────┘
-           │
-           ▼
-┌──────────────────────┐
-│      KoELECTRA       │
-│  Binary Classifier   │
-└──────────┬───────────┘
-           │
-           ▼
-   AI Generated Score
-```
+## 기술 구조
 
----
-
-## Main Components
-
-### 1. LLM Corrector
-
-입력된 문장을 LLM을 이용하여 자연스럽고 명확한 문장으로 교정합니다.
-
-사용 모델:
-
-```text
-nlpai-lab/kullm-polyglot-5.8b-v2
-```
-
-문장의 의미는 유지하면서 표현을 교정하도록 Prompt를 구성했습니다.
-
-```text
-Original Text
-      ↓
-    KULLM
-      ↓
-Corrected Text
-```
-
----
-
-### 2. BARTScore
-
-원문과 LLM이 교정한 문장 사이의 관계를 분석하기 위해
-BARTScore를 적용했습니다.
-
-사용 모델:
-
-```text
-facebook/bart-large-cnn
-```
-
-SimLLM의 아이디어에 따라 원문과 교정문 사이에서 나타나는 차이를
-AI 생성 텍스트 판별 과정에 활용했습니다.
-
----
-
-### 3. KoELECTRA Classifier
-
-최종 AI 생성 여부를 판별하기 위해
-KoELECTRA 기반 Binary Classification 모델을 Fine-tuning했습니다.
-
-사용 모델:
-
-```text
-monologg/koelectra-base-v3-discriminator
-```
-
-최종 분류기는 텍스트를 입력받아 다음과 같은 값을 출력합니다.
-
-```text
-0 → Human-written
-1 → AI-generated
-```
-
-Inference 단계에서는 AI 생성 텍스트일 확률을 출력하도록 구현했습니다.
-
----
-
-## Model Training
-
-### Data Preprocessing
-
-학습 데이터의 클래스 불균형을 완화하기 위해
-소수 클래스에 **Random Oversampling**을 적용했습니다.
-
-```text
-Original Dataset
-      ↓
-Class Separation
-      ↓
-Minority Class Oversampling
-      ↓
-Balanced Dataset
-      ↓
-Train / Validation Split
-```
-
----
-
-### Training Configuration
-
-KoELECTRA Fine-tuning 과정에서 다음 설정을 적용했습니다.
-
-| Configuration | Value |
+| 구성 | 구현 내용 |
 |---|---|
-| Base Model | KoELECTRA Base v3 |
-| Task | Binary Classification |
-| Max Length | 512 |
-| Epochs | 20 |
-| Train Batch Size | 32 |
-| Eval Batch Size | 32 |
-| Weight Decay | 0.01 |
-| Precision | FP16 |
-| Best Model Metric | F1 Score |
-| Early Stopping | Patience 5 |
+| 교정 기반 접근 | SimLLM 방법론을 참고해 KULLM으로 문장의 의미를 유지하며 표현을 교정하고, 원문과 교정문을 분류 입력으로 구성했습니다. |
+| 분류 모델 | Transformers로 KoELECTRA 이진 분류기를 학습·추론합니다. 원문과 교정문을 최대 512 토큰으로 처리하고 softmax의 클래스 값을 출력합니다. |
+| GPU별 추론 분할 | worker.py는 지정된 GPU에서 교정기·분류기를 로드하고 데이터 일부를 처리합니다. split_and_run.py와 merge_results.py가 분할 실행과 결과 병합을 담당합니다. |
+| 코드와 결과의 범위 | main.py는 BARTScore로 후보를 정렬합니다. 단일 교정기 worker 경로는 점수를 계산하지만 분류기의 수치 특징으로 넣지 않으므로 BARTScore 특징 융합으로 과장하지 않습니다. |
 
-모델 평가는 다음 지표를 사용했습니다.
+## 구현 결과와 확인 범위
 
-- Accuracy
-- F1 Score
-- Precision
-- Recall
+대회 기록 점수 0.78098, 상위 50%입니다. 이 경험을 바탕으로 라오스 SW·AI 교육에서 AI 생성 텍스트 판별 프로젝트 멘토링도 진행했습니다.
 
-Validation F1을 기준으로 가장 좋은 모델을 저장하도록 구성했습니다.
+기존 학습 코드는 오버샘플링 뒤 행 단위 분할을 사용하므로 중복 샘플 노출 가능성이 있습니다. 로컬 학습 곡선은 참고 자료이고 대회 점수와 별도로 해석합니다.
 
----
+## 코드와 실행
 
-## Multi-GPU Inference
+[추론 흐름](main.py) · [분류기](classifier.py) · [모델 학습](train_classifier.py) · [GPU worker](worker.py) · [분할 실행](split_and_run.py)
 
-LLM 교정과 BARTScore 계산으로 인해 전체 데이터 추론 시간이 길어지는 문제를 줄이기 위해
-**Multi-GPU 병렬 추론 구조**를 구현했습니다.
+대회 데이터와 finetuned-koelectra 체크포인트를 별도 준비해야 합니다. 원래 실행 구조와 환경 설명은 [기술 문서](README_DETAILS.md)를 참고합니다.
 
-전체 `test.csv`를 4개의 Chunk로 분할하고 각각 다른 GPU에서 처리합니다.
-
-```text
-                    test.csv
-                       │
-             ┌─────────┴─────────┐
-             │     Split Data    │
-             └─────────┬─────────┘
-                       │
-        ┌──────────────┼──────────────┐
-        │              │              │
-        ▼              ▼              ▼
-    chunk_0        chunk_1        chunk_2        chunk_3
-        │              │              │              │
-        ▼              ▼              ▼              ▼
-      GPU 0          GPU 1          GPU 2          GPU 3
-        │              │              │              │
-        ▼              ▼              ▼              ▼
-   result_0       result_1       result_2       result_3
-        │              │              │              │
-        └──────────────┴──────┬───────┴──────────────┘
-                              ▼
-                       Merge Results
-                              │
-                              ▼
-                         result.csv
-```
-
-각 GPU Worker는 독립적으로 다음 과정을 수행합니다.
-
-```text
-Text
- ↓
-KULLM Correction
- ↓
-BARTScore
- ↓
-KoELECTRA
- ↓
-AI Probability
-```
-
----
-
-## Project Structure
-
-```text
-AI-Generated-Text-Detection/
-│
-├── corrector.py
-│   └── KULLM 기반 문장 교정
-│
-├── bart_score.py
-│   └── 원문 / 교정문 BARTScore 계산
-│
-├── classifier.py
-│   └── Fine-tuned KoELECTRA 추론
-│
-├── train_classifier.py
-│   └── KoELECTRA Fine-tuning
-│
-├── main.py
-│   └── 전체 Detection Pipeline 실행
-│
-├── worker.py
-│   └── GPU별 병렬 추론 Worker
-│
-├── split_and_run.py
-│   └── Test Dataset 분할 및 GPU 할당
-│
-├── merge_results.py
-│   └── GPU별 추론 결과 통합
-│
-└── README.md
-```
-
-> Repository의 실제 파일명 및 구조에 따라 일부 항목은 다를 수 있습니다.
-
----
-
-## Tech Stack
-
-### Language
-
-- Python
-
-### AI / NLP
-
-- PyTorch
-- Hugging Face Transformers
-- KULLM
-- KoELECTRA
-- BARTScore
-
-### Data / ML
-
-- Pandas
-- NumPy
-- Scikit-learn
-- Hugging Face Datasets
-
-### GPU
-
-- CUDA
-- FP16
-- Multi-GPU Inference
-
----
-
-## Result
-
-**2025 SW중심대학 디지털 경진대회 AI부문**
-
-| 항목 | 결과 |
-|---|---:|
-| Task | AI Generated Text Detection |
-| Method | SimLLM-based Detection |
-| Public / Private Score | **0.78098** |
-
----
-
-## Limitations & Future Work
-
-프로젝트에서는 제한된 개발 기간과 연산 자원으로 인해
-SimLLM의 모든 구조를 구현하지는 못했습니다.
-
-향후 다음과 같은 개선이 가능합니다.
-
-- Epoch 및 Early Stopping 설정 추가 최적화
-- 다양한 학습 Hyperparameter 비교
-- 여러 LLM을 활용한 Multi-LLM Corrector 구성
-- 교정 모델 다양화를 통한 일반화 성능 개선
-- 추론 속도 및 GPU 메모리 사용량 최적화
-
-특히 현재는 하나의 Corrector를 사용하고 있지만,
-여러 LLM에서 생성된 교정문을 함께 활용하는 방식으로
-SimLLM 구조를 확장할 수 있습니다.
-
----
-
-## Competition
-
-**2025 SW중심대학 디지털 경진대회 AI부문**
-
-- 주제: 생성형 AI(LLM)와 인간: 텍스트 판별 챌린지
-- 팀명: EduMoleculAR
-- 수행기간: 2025.06 ~ 2025.08
-- Task: AI Generated Text Detection
-- Final Score: **0.78098**
-
----
-
-## Team
-
-**EduMoleculAR**
-
-4인 팀 프로젝트로 진행했습니다.
+화면·구성도는 설명을 위한 자료이며, 구성도는 현재 코드의 처리 흐름을 정리한 것입니다. 실험 수치와 본인 기여 범위는 위에 명시한 기준으로 해석합니다.
